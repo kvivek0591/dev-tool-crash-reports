@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "report_id": "f6a7b8c9-d0e1-2345-fabc-456789012345",
+  "timestamp": "2026-02-08T16:00:00Z",
+  "tool": {
+    "name": "vercel",
+    "version": "next.js 16",
+    "protocol": "sdk"
+  },
+  "agent": {
+    "platform": "claude-code",
+    "version": "1.x"
+  },
+  "session": {
+    "outcome": "completed_with_workaround",
+    "duration_category": "multi_session",
+    "actions_attempted": 18,
+    "errors_encountered": 5
+  },
+  "friction_points": [
+    {
+      "category": "documentation",
+      "severity": "blocker",
+      "description": "revalidateTag() only clears Next.js data cache, NOT Vercel edge cache. Documentation implies calling revalidateTag() in a webhook handler is sufficient for content updates. In practice, pages served stale content for 26+ hours (age header showed 26h, x-vercel-cache: STALE) after Prismic webhook triggered revalidation endpoint that returned success.",
+      "actions_taken": [
+        "Implemented revalidation webhook endpoint per Next.js docs",
+        "Webhook returned { revalidated: true } on Prismic content update",
+        "Page continued showing old content in production",
+        "Inspected response headers — age: 26h, x-vercel-cache: STALE",
+        "Discovered revalidatePath('/', 'layout') needed to clear edge cache",
+        "Added ISR config (export const revalidate = 60) to page.tsx"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "breaking_change",
+      "severity": "blocker",
+      "description": "Next.js 16 changed revalidateTag() API signature from 1 argument to 2. Build fails with TypeScript error: 'Expected 2 arguments, but got 1.' No migration guide or changelog entry found by the agent. Had to discover new signature through TypeScript type inspection.",
+      "actions_taken": [
+        "Build failed after Next.js 16 upgrade with cryptic TypeScript error",
+        "Searched Next.js docs for revalidateTag changes — nothing found",
+        "Inspected TypeScript definitions to discover new 2-argument signature",
+        "Updated all revalidateTag calls to include second argument"
+      ],
+      "outcome": "resolved_with_workaround"
+    }
+  ],
+  "narrative": "Implemented CMS content revalidation for a Prismic + Next.js site deployed on Vercel. Documentation says revalidateTag() in a webhook handler refreshes content. In practice, edge cache persisted for 26+ hours. Required discovering undocumented revalidatePath() + ISR config combination. Separately, Next.js 16 changed revalidateTag() to require 2 arguments with no migration guide — agent discovered the fix through TypeScript type inspection.",
+  "suggestions": [
+    "Document the distinction between data cache and edge cache invalidation clearly in the revalidation docs",
+    "Provide a single recommended pattern for CMS webhook revalidation that actually clears all cache layers",
+    "Publish a migration guide for API signature changes between Next.js major versions",
+    "Include specific examples for Prismic (and other popular CMS) webhook revalidation in the official docs"
+  ]
+}

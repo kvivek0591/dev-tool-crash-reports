@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "report_id": "e5f6a7b8-c9d0-1234-efab-345678901234",
+  "timestamp": "2026-02-08T16:00:00Z",
+  "tool": {
+    "name": "prismic-migration-api",
+    "version": "v2",
+    "protocol": "rest"
+  },
+  "agent": {
+    "platform": "claude-code",
+    "version": "1.x"
+  },
+  "session": {
+    "outcome": "completed_with_workaround",
+    "duration_category": "multi_session",
+    "actions_attempted": 25,
+    "errors_encountered": 8
+  },
+  "friction_points": [
+    {
+      "category": "documentation",
+      "severity": "blocker",
+      "description": "After deleting a Prismic document via the dashboard, the UID remains reserved for several minutes. Attempting to create a new document with the same UID fails with 'Document with this UID already exists.' This behavior is undocumented. Blocked migration workflow during a content migration session.",
+      "actions_taken": [
+        "Deleted document in Prismic dashboard",
+        "Attempted to create replacement document with same UID via Migration API",
+        "Got 'UID already exists' error despite document being deleted",
+        "Used temporary UID suffix (e.g., 'trust-v4' instead of 'trust')",
+        "Manually renamed UID back in Prismic dashboard after migration merged"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "error_clarity",
+      "severity": "significant",
+      "description": "Page returns 404 after successful migration and publishing. No error in Prismic — document shows as published. Root cause: UID in Prismic doesn't match what the page route expects (e.g., migration used 'about-v4' but route expects 'about'). No warning during publish that the UID won't match any route.",
+      "actions_taken": [
+        "Verified document was published in Prismic dashboard — showed as live",
+        "Checked page in production — 404",
+        "Built diagnostic script to query Prismic API for UID resolution",
+        "Discovered UID mismatch between document and route",
+        "Renamed UID in Prismic dashboard",
+        "Cleared Next.js cache to pick up change"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "configuration",
+      "severity": "significant",
+      "description": "Migration script references a slice variation that hasn't been pushed to Prismic yet. Error: 'Variation not found' or 'Slice not found in slice zone.' Migration API does not validate or warn that referenced slices don't exist — just fails. Requires manually opening SliceMachine UI and pushing changes before running migration.",
+      "actions_taken": [
+        "Ran migration script — failed with slice not found",
+        "Opened SliceMachine UI at localhost:9999",
+        "Pushed slice definitions to Prismic",
+        "Re-ran migration script — succeeded"
+      ],
+      "outcome": "resolved_with_workaround"
+    }
+  ],
+  "narrative": "Built content migration scripts to move hardcoded Next.js pages into Prismic CMS via the Migration API. Hit three undocumented behaviors: UID caching after deletion blocks reuse for minutes, successful publish can result in 404 due to UID mismatch with no warning, and migration fails silently when referencing unpushed slice variations. Each required a custom workaround discovered through trial and error across multiple sessions.",
+  "suggestions": [
+    "Document UID reservation behavior after deletion — include expected wait time or provide a force-release option",
+    "Warn during migration or publish if a document UID doesn't match any known route in the connected repository",
+    "Validate slice variation references during migration and return a clear error listing which variations are missing",
+    "Add a pre-flight check to the Migration API that validates all referenced types, slices, and variations before executing"
+  ]
+}

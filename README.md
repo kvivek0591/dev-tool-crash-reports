@@ -27,10 +27,12 @@ schema/                       # Feedback report JSON schema
   feedback-report.schema.json
 
 examples/                     # Real-world example reports
-  grain-mcp-feedback.json     # MCP auth breaking across versions, no batch endpoint
-  instantly-api-feedback.json  # Undocumented ESP 999 errors, no rate limit headers
-  linkedin-enrichment-feedback.json  # Search timeouts, needed 2-tier fallback strategy
-  beehiiv-api-feedback.json   # Undocumented rate limits, generic error responses
+  grain-mcp-feedback.json              # MCP auth breaking across versions, no batch endpoint
+  instantly-api-feedback.json           # Undocumented ESP 999 errors, no rate limit headers
+  linkedin-enrichment-feedback.json     # Search timeouts, needed 2-tier fallback strategy
+  beehiiv-api-feedback.json             # Undocumented rate limits, generic error responses
+  prismic-migration-api-feedback.json   # UID caching after deletion, silent 404s after publish
+  vercel-nextjs-caching-feedback.json   # Edge cache not clearing, breaking API changes
 ```
 
 ## How It Works
@@ -76,7 +78,7 @@ See `examples/grain-mcp-feedback.json` for what the automated report would have 
 
 ## More Examples
 
-The `examples/` directory contains feedback reports from real integrations built with Claude Code across a GTM automation project:
+The `examples/` directory contains feedback reports from real integrations built with Claude Code across two projects — a GTM automation platform and a Next.js website with Prismic CMS:
 
 | Example | Tool | Protocol | Outcome | Key Friction |
 |---------|------|----------|---------|--------------|
@@ -84,8 +86,10 @@ The `examples/` directory contains feedback reports from real integrations built
 | `instantly-api-feedback.json` | Instantly.ai | REST | Completed w/ workarounds | Undocumented "ESP 999" errors, no rate limit docs |
 | `linkedin-enrichment-feedback.json` | DuckDuckGo/LinkedIn | Web scraping | Completed w/ workarounds | Search timeouts, 1.5% failure rate on valid profiles |
 | `beehiiv-api-feedback.json` | Beehiiv | REST | Completed w/ workarounds | Undocumented rate limits, generic error responses |
+| `prismic-migration-api-feedback.json` | Prismic | REST | Completed w/ workarounds | UID caching after deletion, silent 404s, unpushed slice failures |
+| `vercel-nextjs-caching-feedback.json` | Vercel / Next.js | SDK | Completed w/ workarounds | Edge cache ignores revalidateTag(), breaking API change in v16 |
 
-Every one of these represents a case where the agent had full context of the failure but the vendor received zero signal.
+Six tools. Six sets of friction. In every case the agent had full context of the failure but the vendor received zero signal.
 
 ## Contributing
 
