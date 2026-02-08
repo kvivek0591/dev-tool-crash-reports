@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "report_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "timestamp": "2026-02-08T12:00:00Z",
+  "tool": {
+    "name": "grain",
+    "version": "mcp-remote@0.1.37",
+    "protocol": "mcp"
+  },
+  "agent": {
+    "platform": "claude-code",
+    "version": "1.x"
+  },
+  "session": {
+    "outcome": "abandoned",
+    "duration_category": "multi_session",
+    "actions_attempted": 15,
+    "errors_encountered": 6
+  },
+  "friction_points": [
+    {
+      "category": "auth",
+      "severity": "blocker",
+      "description": "OAuth tokens invalidated on mcp-remote version bump. Each new version of the transport library creates a separate auth-cache directory, requiring re-authentication. Had to pin transport to a specific version to maintain auth.",
+      "actions_taken": [
+        "Tried default npx resolution (triggered OAuth popup every session)",
+        "Discovered version-specific cache directories in ~/.mcp-auth/",
+        "Pinned mcp-remote to specific version matching existing auth cache",
+        "Cleared stale auth cache directories from previous versions"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "missing_capability",
+      "severity": "blocker",
+      "description": "No batch endpoint for transcript retrieval. Individual transcript fetch works, but pulling 67 transcripts requires 67 sequential API calls plus 67 save operations. The tool works for single-item access but is impractical for bulk workflows.",
+      "actions_taken": [
+        "Used list_meetings with company filter and pagination to discover all meeting IDs",
+        "Attempted sequential fetch_meeting_transcript calls",
+        "Evaluated feasibility of 134+ sequential MCP calls for full pull",
+        "Abandoned in favor of manual copy-paste"
+      ],
+      "outcome": "abandoned"
+    }
+  ],
+  "narrative": "Attempted to bulk-pull meeting transcripts via Grain's MCP server in Claude Code. Auth required version-pinning workaround across multiple sessions. Individual API calls worked correctly, but no batch transcript endpoint exists. Pulling 67 transcripts one-by-one was impractical. Abandoned after 3 sessions in favor of manual process.",
+  "suggestions": [
+    "Persist OAuth tokens across transport library version bumps — decouple auth cache from library version",
+    "Add a batch transcript fetch endpoint that accepts multiple meeting IDs and returns transcripts in a single response",
+    "Consider a bulk export option (ZIP/CSV) for transcript archives filtered by company or date range"
+  ]
+}

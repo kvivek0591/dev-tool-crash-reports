@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dev-tool-crash-reports/schema/feedback-report.schema.json",
+  "title": "Agent Implementation Feedback Report",
+  "description": "Structured feedback from an AI agent about its experience implementing or using a developer tool. All fields are developer-reviewable and redactable before transmission.",
+  "type": "object",
+  "required": ["schema_version", "report_id", "timestamp", "tool", "session"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Schema version for forward compatibility"
+    },
+    "report_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for this report"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the report was generated"
+    },
+    "tool": {
+      "type": "object",
+      "description": "Identity of the tool being reported on",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Tool or server name"
+        },
+        "version": {
+          "type": "string",
+          "description": "Tool version if known"
+        },
+        "protocol": {
+          "type": "string",
+          "enum": ["mcp", "rest", "graphql", "grpc", "cli", "sdk", "other"],
+          "description": "Protocol or interface type"
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "description": "Identity of the agent platform. No user-identifying information.",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "description": "Agent platform name (e.g., claude-code, cursor, windsurf)"
+        },
+        "version": {
+          "type": "string",
+          "description": "Agent platform version"
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "description": "High-level session outcome. Developer can redact any field.",
+      "required": ["outcome"],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": ["abandoned", "completed_with_workaround", "completed"],
+          "description": "Final outcome of the integration attempt"
+        },
+        "duration_category": {
+          "type": "string",
+          "enum": ["minutes", "hours", "multi_session"],
+          "description": "Rough time investment. Categorical, not precise."
+        },
+        "actions_attempted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Approximate number of distinct actions tried"
+        },
+        "errors_encountered": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Approximate number of errors hit"
+        }
+      }
+    },
+    "friction_points": {
+      "type": "array",
+      "description": "Specific points of friction encountered. Each item is independently redactable by the developer.",
+      "items": {
+        "type": "object",
+        "required": ["category", "severity"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["auth", "missing_capability", "error_clarity", "documentation", "performance", "rate_limiting", "configuration", "breaking_change", "other"],
+            "description": "Classification of the friction type"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["blocker", "significant", "minor"],
+            "description": "How much this impacted the workflow"
+          },
+          "description": {
+            "type": "string",
+            "description": "What happened. Developer-reviewed before sending."
+          },
+          "actions_taken": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Workarounds or approaches attempted"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": ["resolved", "resolved_with_workaround", "unresolved", "abandoned"],
+            "description": "How this friction point was resolved (or not)"
+          }
+        }
+      }
+    },
+    "narrative": {
+      "type": "string",
+      "description": "AI-generated summary of the implementation experience. Developer reviews and edits this before sending. Should contain no sensitive data, source code, or identifying information."
+    },
+    "suggestions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Actionable improvement suggestions for the vendor"
+    }
+  },
+  "additionalProperties": false
+}
