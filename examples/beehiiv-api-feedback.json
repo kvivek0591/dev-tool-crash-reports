@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "report_id": "d4e5f6a7-b8c9-0123-defa-234567890123",
+  "timestamp": "2026-02-08T14:00:00Z",
+  "tool": {
+    "name": "beehiiv",
+    "version": "v2",
+    "protocol": "rest"
+  },
+  "agent": {
+    "platform": "claude-code",
+    "version": "1.x"
+  },
+  "session": {
+    "outcome": "completed_with_workaround",
+    "duration_category": "hours",
+    "actions_attempted": 15,
+    "errors_encountered": 3
+  },
+  "friction_points": [
+    {
+      "category": "rate_limiting",
+      "severity": "significant",
+      "description": "No documented rate limits for subscriber creation endpoint. Had to discover safe batch size empirically. Settled on 10 requests followed by a 0.5s pause, but this was guesswork — no rate limit headers returned in responses.",
+      "actions_taken": [
+        "Started with no delays — hit errors",
+        "Added 0.5s delay every 10 requests",
+        "Built per-subscriber error handling to continue on individual failures",
+        "Created summary report of failed uploads at end of batch"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "error_clarity",
+      "severity": "minor",
+      "description": "Subscriber upload failures return generic RequestException without distinguishing between rate limits, validation errors, and server errors. Had to wrap each individual upload in try/except to isolate failures.",
+      "actions_taken": [
+        "Wrapped each subscriber upload in individual try/except",
+        "Collected failed emails for manual retry",
+        "Added status field checking for 'active' vs other states"
+      ],
+      "outcome": "resolved_with_workaround"
+    }
+  ],
+  "narrative": "Built subscriber upload script for Beehiiv newsletter API. Rate limits undocumented — discovered safe batch size (10 requests + 0.5s pause) through trial and error. Error responses don't distinguish rate limiting from validation errors. Had to build per-subscriber error handling and failure reporting.",
+  "suggestions": [
+    "Document rate limits for subscriber creation endpoint",
+    "Return X-RateLimit-Remaining and Retry-After headers",
+    "Distinguish error types in responses: rate_limit vs validation_error vs server_error",
+    "Provide a batch subscriber creation endpoint to reduce per-request overhead"
+  ]
+}

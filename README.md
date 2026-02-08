@@ -26,8 +26,11 @@ skill/                        # Claude Code /feedback skill
 schema/                       # Feedback report JSON schema
   feedback-report.schema.json
 
-examples/                     # Example reports
-  grain-mcp-feedback.json     # Real-world example from a failed MCP integration
+examples/                     # Real-world example reports
+  grain-mcp-feedback.json     # MCP auth breaking across versions, no batch endpoint
+  instantly-api-feedback.json  # Undocumented ESP 999 errors, no rate limit headers
+  linkedin-enrichment-feedback.json  # Search timeouts, needed 2-tier fallback strategy
+  beehiiv-api-feedback.json   # Undocumented rate limits, generic error responses
 ```
 
 ## How It Works
@@ -70,6 +73,19 @@ This started with a failed MCP integration. We tried to pull 67 meeting transcri
 Claude Code had full context of every failure — every config attempt, every workaround, every dead end. But to tell Grain, we had to manually draft a message and submit it through a web form. That feedback loop is broken.
 
 See `examples/grain-mcp-feedback.json` for what the automated report would have looked like.
+
+## More Examples
+
+The `examples/` directory contains feedback reports from real integrations built with Claude Code across a GTM automation project:
+
+| Example | Tool | Protocol | Outcome | Key Friction |
+|---------|------|----------|---------|--------------|
+| `grain-mcp-feedback.json` | Grain | MCP | Abandoned | Auth broke on version bumps, no batch endpoint |
+| `instantly-api-feedback.json` | Instantly.ai | REST | Completed w/ workarounds | Undocumented "ESP 999" errors, no rate limit docs |
+| `linkedin-enrichment-feedback.json` | DuckDuckGo/LinkedIn | Web scraping | Completed w/ workarounds | Search timeouts, 1.5% failure rate on valid profiles |
+| `beehiiv-api-feedback.json` | Beehiiv | REST | Completed w/ workarounds | Undocumented rate limits, generic error responses |
+
+Every one of these represents a case where the agent had full context of the failure but the vendor received zero signal.
 
 ## Contributing
 

@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "report_id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+  "timestamp": "2026-02-08T14:00:00Z",
+  "tool": {
+    "name": "duckduckgo-search",
+    "version": "playwright-based",
+    "protocol": "other"
+  },
+  "agent": {
+    "platform": "claude-code",
+    "version": "1.x"
+  },
+  "session": {
+    "outcome": "completed_with_workaround",
+    "duration_category": "hours",
+    "actions_attempted": 800,
+    "errors_encountered": 12
+  },
+  "friction_points": [
+    {
+      "category": "performance",
+      "severity": "significant",
+      "description": "Search timeouts when querying LinkedIn profiles via DuckDuckGo. Initial 15s timeout insufficient for some queries — had to increase to 20s. Even with extended timeout, some valid profiles returned NOT FOUND.",
+      "actions_taken": [
+        "Increased search timeout from 15s to 20s",
+        "Implemented 2-tier fallback: first search with company name, then without",
+        "Added random delays (2.5-4s) between searches to avoid rate limiting",
+        "Built brand name mapping to simplify complex company names for better search results"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "missing_capability",
+      "severity": "minor",
+      "description": "No programmatic API for LinkedIn profile lookup. Had to build web scraping pipeline through DuckDuckGo as a proxy, which is fragile and rate-sensitive. 12 out of ~800 lookups failed (1.5% failure rate).",
+      "actions_taken": [
+        "Built custom Playwright-based scraper for DuckDuckGo results",
+        "Created comprehensive enrichment log tracking every lookup result",
+        "Implemented fallback search strategies for failed lookups",
+        "Accepted 1.5% failure rate as tolerable"
+      ],
+      "outcome": "resolved_with_workaround"
+    }
+  ],
+  "narrative": "Built an automated LinkedIn profile enrichment pipeline for ~800 contacts across multiple US states. No official API available, so used DuckDuckGo web search via Playwright as a proxy. Required multiple workarounds: extended timeouts, 2-tier fallback search strategies, brand name mapping for complex company names, and random delays to avoid rate limiting. 12 lookups failed entirely despite valid profiles existing.",
+  "suggestions": [
+    "Provide a lightweight profile lookup API for verified business use cases",
+    "Return structured error codes distinguishing 'profile not found' from 'search timeout' from 'rate limited'",
+    "Publish rate limit guidance for programmatic access patterns"
+  ]
+}

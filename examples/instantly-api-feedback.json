@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "report_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+  "timestamp": "2026-02-08T14:00:00Z",
+  "tool": {
+    "name": "instantly.ai",
+    "version": "v1",
+    "protocol": "rest"
+  },
+  "agent": {
+    "platform": "claude-code",
+    "version": "1.x"
+  },
+  "session": {
+    "outcome": "completed_with_workaround",
+    "duration_category": "multi_session",
+    "actions_attempted": 20,
+    "errors_encountered": 14
+  },
+  "friction_points": [
+    {
+      "category": "error_clarity",
+      "severity": "significant",
+      "description": "Campaign enrollment returns 'ESP 999' error for certain leads with no explanation in API docs or error response. Error appeared across 14 separate state-based enrollment batches. Unable to determine root cause — unclear if it's a validation issue, sender reputation issue, or system error.",
+      "actions_taken": [
+        "Searched API documentation for ESP 999 — not documented",
+        "Logged affected leads separately from duplicates",
+        "Continued enrollment treating ESP 999 as non-fatal",
+        "Manual verification needed post-enrollment"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "rate_limiting",
+      "severity": "significant",
+      "description": "No documented rate limits for lead upload or campaign enrollment endpoints. Had to discover acceptable request rates empirically by adding delays and observing failures.",
+      "actions_taken": [
+        "Added 0.1s delay between enrollment API calls",
+        "Added time.sleep() between batch uploads",
+        "Built custom upload logging to CSV to track which batches succeeded"
+      ],
+      "outcome": "resolved_with_workaround"
+    },
+    {
+      "category": "configuration",
+      "severity": "minor",
+      "description": "Campaign must be verified as PAUSED before enrolling leads — API does not prevent enrollment into active campaigns, which could trigger unintended sends. Had to add defensive status checks in scripts.",
+      "actions_taken": [
+        "Added explicit campaign status check before enrollment",
+        "Built safety check: only enroll if campaign.status == 'paused'"
+      ],
+      "outcome": "resolved_with_workaround"
+    }
+  ],
+  "narrative": "Built multiple scripts to upload contacts and enroll leads into Instantly.ai campaigns via their REST API. Hit undocumented 'ESP 999' errors across 14 state-based batches with no explanation available. Rate limits were undocumented — discovered acceptable thresholds empirically. API allows enrollment into active campaigns without warning, requiring defensive status checks to prevent accidental sends.",
+  "suggestions": [
+    "Document ESP error codes — especially ESP 999 — with causes and recommended actions",
+    "Publish rate limit headers (X-RateLimit-Remaining, Retry-After) on all endpoints",
+    "Add a safety check or warning when enrolling leads into an active (non-paused) campaign",
+    "Return structured error responses with actionable messages instead of opaque codes"
+  ]
+}
